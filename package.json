@@ -1,0 +1,9 @@
+{
+  "name": "crave-and-crumble",
+  "private": true,
+  "type": "module",
+  "description": "The Crave & Crumble website. Plain HTML, CSS and JS with no build step, plus one Vercel function (api/order.js) that emails orders.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

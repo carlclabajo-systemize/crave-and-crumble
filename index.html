@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Crave &amp; Crumble — Every Crave, Worth Every Crumb</title>
-<meta name="description" content="Homemade blueberry cheesecake, muffins, banana cake and cookies, lovingly baked by The Crave & Crumble. Order your goodies with a 20% downpayment.">
+<meta name="description" content="Homemade blueberry cheesecake, muffins, banana cake and cookies, lovingly baked by The Crave & Crumble. Order your goodies with a 50% downpayment.">
 <meta name="theme-color" content="#C96A73">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +79,15 @@
   .btn-light { --bg: #fff; --fg: var(--mauve); }
   .btn-light:hover { color: #fff; }
   .btn-sm { padding: .7em 1.3em; font-size: .9rem; }
+  /* Shining hero button: a light sweep plus a soft pink glow */
+  .btn-shine { animation: shineGlow 2.8s ease-in-out infinite; }
+  .btn-shine::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -75%; width: 50%; z-index: 1; pointer-events: none;
+    background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%);
+    transform: skewX(-20deg); animation: shimmer 2.8s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0% { left: -75%; } 55%, 100% { left: 130%; } }
+  @keyframes shineGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(242,182,190,0)); } 50% { filter: drop-shadow(0 0 14px rgba(242,182,190,.95)); } }
   .btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 3px dashed var(--mauve); outline-offset: 3px;
   }
@@ -218,7 +227,7 @@
   @keyframes scrollDot { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 
   @media (max-width: 880px) {
-    .hero { padding-top: 104px; text-align: center; }
+    .hero { padding-top: 104px; padding-bottom: 112px; text-align: center; }
     .hero .wrap { grid-template-columns: 1fr; gap: 24px; }
     .hero-art { max-width: min(320px, 80vw); order: -1; }
     .hero .lead { margin-inline: auto; }
@@ -227,7 +236,6 @@
     .cta-row { justify-content: center; }
     .badge { width: 88px; height: 88px; font-size: .55rem; right: 0; }
     .badge b { font-size: 1.3rem; }
-    .scroll-cue { display: none; }
   }
   @media (max-width: 420px) { .cta-row .btn { width: 100%; } }
 
@@ -262,8 +270,56 @@
   .card:hover .card-art::before { transform: scale(1.25); }
   .card-art svg { width: 62%; position: relative; transition: transform .6s var(--bounce); filter: drop-shadow(0 14px 12px rgba(166,77,97,.25)); }
   .card:hover .card-art svg { transform: translateY(-8px) rotate(-6deg) scale(1.08); }
+  /* Goodie pictures: photos fill a pink square; drawings sit on it like before */
+  .card-art.kind-photo, .card-art.kind-drawing { aspect-ratio: 1; }
+  .card-art.kind-photo::before { display: none; }
+  .card-art img { display: block; position: relative; transition: transform .6s var(--bounce); }
+  .card-art.kind-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card-art.kind-drawing img { width: 62%; height: auto; filter: drop-shadow(0 14px 12px rgba(166,77,97,.25)); }
+  .card:hover .card-art.kind-drawing img { transform: translateY(-8px) rotate(-6deg) scale(1.08); }
+  .card:hover .card-art.kind-photo img { transform: scale(1.06); }
+  /* Swipe gallery: one goodie with several photos */
+  .g-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .g-track::-webkit-scrollbar { display: none; }
+  .g-track:focus-visible { outline: 3px dashed var(--mauve); outline-offset: -6px; }
+  .card-art.kind-photo .g-track img { position: relative; inset: auto; flex: 0 0 100%; scroll-snap-align: start; }
+  .card:hover .card-art.kind-photo .g-track img { transform: none; }
+  .swipe-hint {
+    position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: .74rem; font-weight: 600; color: var(--ink); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px rgba(74,42,49,.45);
+    transition: opacity .45s, transform .45s var(--smooth);
+  }
+  .swipe-hint .arr { display: inline-block; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+  .swipe-hint.gone { opacity: 0; transform: translateX(12px); pointer-events: none; }
+  .g-dots { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: flex; }
+  .g-dots button { width: 24px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .g-dots button::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.65); box-shadow: 0 0 0 1px rgba(74,42,49,.18); transition: width .3s var(--smooth), background .3s; }
+  .g-dots button.on::after { width: 18px; background: #fff; }
+  /* Loading placeholders and the "nothing on sale" message */
+  .card.skeleton { pointer-events: none; }
+  .card.skeleton .card-art { aspect-ratio: 1; animation: skel 1.2s ease-in-out infinite alternate; }
+  .card.skeleton i { display: block; height: 14px; border-radius: 8px; background: var(--baby); margin-top: 12px; animation: skel 1.2s ease-in-out infinite alternate; }
+  .card.skeleton i:first-of-type { width: 60%; height: 22px; margin-top: 0; }
+  .card.skeleton i:last-of-type { width: 80%; }
+  @keyframes skel { from { opacity: 1; } to { opacity: .45; } }
+  .menu-empty { grid-column: 1 / -1; text-align: center; font-family: "Playfair Display", serif; font-style: italic; color: var(--mauve); font-size: 1.35rem; padding: 40px 16px; }
   .card h3 { font-size: 1.4rem; margin-bottom: .35em; }
   .card p { font-size: .92rem; color: var(--ink-soft); }
+  /* Pink glass pill: see-through pink, a frosted blur, a bright top edge and a glossy upper half */
+  .tag {
+    align-self: flex-start; display: inline-block; position: relative; isolation: isolate; overflow: hidden;
+    color: var(--ink); font-size: .76rem; font-weight: 600; letter-spacing: .02em; padding: 5px 13px; border-radius: 999px; margin: 0 0 .7em;
+    background: linear-gradient(135deg, rgba(240,164,177,.9) 0%, rgba(246,196,204,.75) 55%, rgba(236,150,165,.88) 100%);
+    -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 4px rgba(201,106,115,.22), 0 6px 14px -6px rgba(201,106,115,.6);
+  }
+  .tag::before { content: ""; position: absolute; z-index: -1; left: 2px; right: 2px; top: 1px; height: 52%; border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%; background: linear-gradient(to bottom, rgba(255,255,255,.6), rgba(255,255,255,0)); pointer-events: none; }
+  .tag::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-20deg); transition: left .8s var(--smooth); pointer-events: none; }
+  .card:hover .tag::after, .rv-card:hover .tag::after { left: 130%; }
   .card .quip { font-family: "Playfair Display", serif; font-style: italic; color: var(--rose); font-size: 1rem; margin-top: auto; padding-top: .6em; border-top: 1px dashed var(--nude); }
   .card .add {
     position: absolute; top: 14px; right: 14px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0;
@@ -277,6 +333,43 @@
 
   /* ---------- Why ---------- */
   .why { background: var(--baby); }
+  /* Reviews carousel */
+  .rv-track { position: relative; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 4px 46px; margin-bottom: -18px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rv-track::-webkit-scrollbar { display: none; }
+  .rv-track:focus-visible { outline: 3px dashed var(--mauve); outline-offset: 4px; border-radius: 12px; }
+  .rv-card { flex: 0 0 calc((100% - 44px) / 3); scroll-snap-align: start; position: relative; display: flex; flex-direction: column; gap: 14px; background: #fff; border-radius: var(--radius); padding: 30px 28px 24px; box-shadow: 0 2px 0 var(--nude), var(--shadow); transition: transform .5s var(--bounce); }
+  .rv-card:hover { transform: translateY(-6px) rotate(-.6deg); }
+  @media (max-width: 980px) { .rv-card { flex-basis: calc((100% - 22px) / 2); } }
+  @media (max-width: 600px) { .rv-card { flex-basis: 86%; } }
+  .rv-shot { display: block; position: relative; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #18191a; cursor: zoom-in; box-shadow: 0 0 0 1px rgba(74,42,49,.08), 0 8px 18px -10px rgba(74,42,49,.5); transition: transform .4s var(--bounce); }
+  .rv-shot img { display: block; width: 100%; height: auto; }
+  .rv-shot:hover { transform: scale(1.02); }
+  .rv-shot:focus-visible { outline: 3px dashed var(--mauve); outline-offset: 3px; }
+  .rv-zoom { position: absolute; right: 8px; bottom: 8px; font-size: .68rem; font-weight: 600; color: var(--ink); padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .3s; }
+  .rv-shot:hover .rv-zoom, .rv-shot:focus-visible .rv-zoom { opacity: 1; }
+  @media (hover: none) { .rv-zoom { opacity: 1; } }
+  img.rv-av { object-fit: cover; background: var(--baby); }
+  .shot-view { border: 0; padding: 0; background: transparent; max-width: min(94vw, 900px); overflow: visible; }
+  .shot-view::backdrop { background: rgba(74, 42, 49, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .shot-view img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+  .shot-view .close { position: absolute; top: -18px; right: -12px; }
+  .rv-card blockquote { margin: 0; flex: 1; position: relative; }
+  .rv-card blockquote p { margin: 0; color: var(--ink); font-size: .98rem; line-height: 1.65; }
+  .rv-who { display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px dashed var(--nude); }
+  .rv-av { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--rose), var(--mauve)); color: #fff; font-weight: 600; font-size: .88rem; letter-spacing: .04em; }
+  .rv-who b { display: block; font-size: .95rem; }
+  .rv-who small { color: var(--ink-soft); font-size: .8rem; }
+  .rv-soon { background: rgba(255,255,255,.45); border: 2px dashed var(--nude); box-shadow: none; justify-content: center; align-items: center; text-align: center; color: var(--ink-soft); min-height: 260px; }
+  .rv-soon .rv-soon-icon { font-size: 2rem; }
+  .rv-soon b { color: var(--mauve); font-family: "Playfair Display", serif; font-size: 1.2rem; }
+  .rv-soon p { margin: 0; font-size: .9rem; }
+  .rv-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; }
+  .rv-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: var(--mauve); font-size: 1.6rem; line-height: 1; padding-bottom: 3px; box-shadow: var(--shadow); cursor: pointer; transition: transform .3s var(--bounce), background .3s; }
+  .rv-btn:hover { transform: scale(1.1); background: var(--blush); }
+  .rv-dots { display: flex; }
+  .rv-dots button { width: 24px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .rv-dots button::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--nude); transition: width .3s var(--smooth), background .3s; }
+  .rv-dots button.on::after { width: 22px; background: var(--rose); }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   @media (max-width: 880px) { .grid-3 { grid-template-columns: 1fr; } }
   .why-card { background: #fff; border-radius: var(--radius); padding: 34px 28px; text-align: center; transition: transform .5s var(--bounce); position: relative; }
@@ -292,46 +385,8 @@
   .why-card p { color: var(--ink-soft); font-size: .95rem; margin: 0; }
 
   /* ---------- How ---------- */
-  .how { background: var(--cream); }
-  .how-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: start; }
-  @media (max-width: 960px) { .how-grid { grid-template-columns: 1fr; } }
-  .steps { list-style: none; margin: 0; padding: 0; position: relative; }
-  .steps::before { content: ""; position: absolute; left: 27px; top: 30px; bottom: 30px; width: 2px; background: repeating-linear-gradient(to bottom, var(--blush) 0 8px, transparent 8px 16px); }
-  .steps .progress-line { position: absolute; left: 27px; top: 30px; width: 2px; background: var(--rose); height: 0; transition: height .2s linear; }
-  .step { display: grid; grid-template-columns: 56px 1fr; gap: 20px; padding: 14px 0; position: relative; }
-  .step-num {
-    width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 2px solid var(--blush); color: var(--mauve);
-    display: grid; place-items: center; font-family: "Playfair Display", serif; font-weight: 700; font-size: 1.3rem;
-    position: relative; z-index: 1; transition: background .4s, color .4s, transform .5s var(--bounce), border-color .4s;
-  }
-  .step.lit .step-num { background: var(--rose); color: #fff; border-color: var(--rose); transform: scale(1.08); }
-  .step h3 { font-size: 1.2rem; margin: 12px 0 4px; }
-  .step p { color: var(--ink-soft); font-size: .95rem; margin: 0; }
-
-  .deposit {
-    background: var(--mauve); color: #fff; border-radius: var(--radius); padding: 36px 32px; position: sticky; top: 100px; overflow: hidden;
-  }
-  .deposit::before { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: var(--rose); opacity: .5; right: -90px; top: -90px; }
-  .deposit > * { position: relative; }
-  .deposit h3 { color: #fff; font-size: 1.7rem; }
-  .deposit p { color: rgba(255,255,255,.88); font-size: .95rem; }
-  .calc { background: rgba(255,255,255,.12); border-radius: 20px; padding: 22px; margin-top: 20px; }
-  .calc label { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 8px; }
-  .calc-total { font-family: "Playfair Display", serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 6px; }
-  input[type=range] { width: 100%; accent-color: var(--blush); height: 28px; }
-  .calc-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-  .calc-rows div { background: #fff; color: var(--ink); border-radius: 16px; padding: 12px 14px; }
-  .calc-rows small { display: block; font-size: .72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .1em; }
-  .calc-rows strong { font-family: "Playfair Display", serif; font-size: 1.4rem; color: var(--mauve); display: inline-block; }
-  .bump { animation: bump .4s var(--bounce); }
-  @keyframes bump { 50% { transform: scale(1.18); } }
 
   /* ---------- CTA band ---------- */
-  .cta-band { background: var(--rose); color: #fff; text-align: center; overflow: hidden; }
-  .cta-band h2 { color: #fff; font-size: clamp(2.1rem, 5.4vw, 3.6rem); }
-  .cta-band p { color: rgba(255,255,255,.92); max-width: 620px; margin-inline: auto; font-size: 1.05rem; }
-  .cta-band .fine { font-size: .85rem; max-width: 560px; margin-top: 26px; background: rgba(255,255,255,.14); padding: 14px 20px; border-radius: 16px; }
-  .float-bits span { position: absolute; font-size: 2rem; opacity: .35; animation: floaty 6s ease-in-out infinite; }
 
   /* ---------- FAQ / Know ---------- */
   .know { background: var(--cream); }
@@ -375,6 +430,8 @@
   .contact-item a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; font-size: .95rem; }
   .copy-btn { border: 0; background: #fff; color: var(--mauve); border-radius: 999px; padding: 8px 14px; font-size: .8rem; font-weight: 600; transition: transform .3s var(--bounce), background .3s; flex: none; }
   .copy-btn:hover { transform: scale(1.08); background: var(--blush); }
+  a.copy-btn { display: inline-block; text-decoration: none; }
+  @media (max-width: 480px) { .contact-item { flex-wrap: wrap; row-gap: 10px; } .contact-item .cv { flex-basis: calc(100% - 60px); } .contact-item .copy-btn { margin-left: 60px; } .contact-item a { font-size: .9rem; } }
 
   /* ---------- Final ---------- */
   .final { background: var(--mauve); color: #fff; text-align: center; overflow: hidden; }
@@ -418,7 +475,7 @@
   .modal-bg { position: absolute; inset: 0; background: rgba(74, 42, 49, .5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .4s; }
   .modal.open .modal-bg { opacity: 1; }
   .sheet {
-    position: relative; width: min(640px, 100%); max-height: calc(100svh - 32px); overflow: auto; overscroll-behavior: contain;
+    position: relative; width: min(900px, 100%); max-height: calc(100svh - 32px); overflow: auto; overscroll-behavior: contain;
     background: var(--cream); border-radius: 32px; box-shadow: 0 40px 80px -30px rgba(74,42,49,.7);
     transform: translateY(60px) scale(.9) rotate(2deg); opacity: 0; transition: transform .6s var(--bounce), opacity .35s;
   }
@@ -441,6 +498,42 @@
   @keyframes paneInBack { from { opacity: 0; transform: translateX(-40px) rotate(-1deg); } to { opacity: 1; transform: none; } }
   .pane h3 { font-size: 1.3rem; }
   .pane .hint { font-size: .88rem; color: var(--ink-soft); }
+  .pane-cols { display: grid; gap: 4px 28px; }
+  @media (min-width: 760px) { .pane-cols { grid-template-columns: 1.15fr 1fr; align-items: start; } .pane-cols > div:last-child { padding-top: 52px; } }
+  .field .opt { font-weight: 400; color: var(--ink-soft); }
+  .field .note { color: var(--ink-soft); font-size: .8rem; margin-top: 5px; }
+  .field.err .note { display: none; }
+  .field textarea { resize: vertical; min-height: 110px; }
+  /* Date picker: our own calendar, baby pink glass */
+  .date-wrap { position: relative; }
+  .date-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; font: inherit; font-size: 1rem; text-align: left; padding: 13px 16px; border-radius: 16px; border: 2px solid var(--nude); background: #fff; color: var(--ink); cursor: pointer; transition: border-color .3s, box-shadow .3s; }
+  .date-btn svg { color: var(--mauve); flex: none; }
+  .date-btn .placeholder { color: #9b8086; }
+  .date-btn:focus-visible, .date-btn[aria-expanded="true"] { outline: none; border-color: var(--rose); box-shadow: 0 0 0 5px rgba(242,182,190,.45); }
+  .field.err .date-btn { border-color: #c0392b; animation: shake .4s; }
+  .cal {
+    position: absolute; z-index: 6; top: calc(100% + 8px); left: 0; width: min(320px, 100%); padding: 14px 14px 12px; border-radius: 22px;
+    background: rgba(252, 233, 236, .5); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 24px 48px -18px rgba(166,77,97,.6);
+    animation: calIn .35s var(--bounce);
+  }
+  .cal[hidden] { display: none; }
+  @keyframes calIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .cal-head b { font-family: "Playfair Display", serif; color: var(--mauve); font-size: 1.08rem; }
+  .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.65); color: var(--mauve); font-size: 1.3rem; line-height: 1; padding-bottom: 3px; cursor: pointer; transition: transform .3s var(--bounce), background .3s; }
+  .cal-nav:hover:not(:disabled) { transform: scale(1.1); background: #fff; }
+  .cal-nav:disabled { opacity: .35; cursor: default; }
+  .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-dow span { font-size: .72rem; font-weight: 600; color: var(--ink-soft); padding: 4px 0; }
+  .cal-day { aspect-ratio: 1; border: 0; border-radius: 50%; background: transparent; font: inherit; font-size: .88rem; color: var(--ink); cursor: pointer; transition: background .2s, transform .25s var(--bounce); }
+  .cal-day:hover:not(:disabled) { background: rgba(255,255,255,.8); transform: scale(1.08); }
+  .cal-day.outside { color: rgba(74,42,49,.4); }
+  .cal-day:disabled { color: rgba(74,42,49,.22); cursor: default; }
+  .cal-day.today { box-shadow: inset 0 0 0 1.5px var(--rose); }
+  .cal-day.selected { background: var(--rose); color: #fff; font-weight: 600; box-shadow: 0 6px 14px -6px rgba(201,106,115,.9); }
+  .cal-day:focus-visible { outline: 2px solid var(--mauve); outline-offset: 1px; }
+  @media (max-width: 480px) { .modal { padding: 8px; } .sheet { max-height: calc(100svh - 16px); border-radius: 26px; } }
   .field { margin-bottom: 16px; }
   .field label, .field legend { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
   .field input, .field textarea, .field select {
@@ -448,7 +541,11 @@
     transition: border-color .3s, box-shadow .3s;
   }
   .field input:focus, .field textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 5px rgba(242,182,190,.45); }
-  .field.err input { border-color: #c0392b; animation: shake .4s; }
+  .field.err input, .field.err select { border-color: #c0392b; animation: shake .4s; }
+  .field .yn { margin: 0; }
+  .field.err .yn-opts span { border-color: #c0392b; }
+  .field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 42px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23A64D61' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center; }
+  .field select:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 5px rgba(242,182,190,.45); }
   .field .msg { color: #b0302a; font-size: .8rem; margin-top: 4px; display: none; }
   .field.err .msg { display: block; }
   @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
@@ -458,6 +555,19 @@
   .qty { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; background: #fff; border-radius: 18px; padding: 10px 12px; border: 2px solid transparent; transition: border-color .3s; }
   .qty.has { border-color: var(--blush); }
   .qty svg { width: 54px; }
+  .qty img { width: 54px; height: 54px; object-fit: cover; border-radius: 14px; background: var(--baby); }
+  .qty img.kind-drawing { object-fit: contain; padding: 5px; }
+  .cart-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--mauve); color: #fff; border-radius: 18px; padding: 14px 18px; margin: -6px 0 14px; transition: background .4s; }
+  .cart-total.empty { background: var(--nude); color: var(--ink-soft); }
+  .cart-total > span { font-weight: 600; display: grid; line-height: 1.25; }
+  .cart-total small { font-weight: 400; font-size: .78rem; opacity: .85; }
+  .ct-amount { font-family: "Playfair Display", serif; font-size: 1.6rem; font-variant-numeric: tabular-nums; display: inline-block; }
+  .ct-amount.up { animation: rollUp .5s var(--smooth); }
+  .ct-amount.down { animation: rollDown .5s var(--smooth); }
+  @keyframes rollUp { 0% { transform: translateY(60%); opacity: .2; } 60% { transform: translateY(-8%); opacity: 1; } 100% { transform: none; } }
+  @keyframes rollDown { 0% { transform: translateY(-60%); opacity: .2; } 60% { transform: translateY(8%); opacity: 1; } 100% { transform: none; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qty-empty { text-align: center; color: var(--ink-soft); font-size: .92rem; background: #fff; border-radius: 18px; padding: 18px 14px; margin: 0; }
   .qty b { display: block; font-size: .95rem; line-height: 1.3; }
   .qty small { color: var(--ink-soft); font-size: .8rem; }
   .stepper { display: flex; align-items: center; gap: 4px; background: var(--baby); border-radius: 999px; padding: 4px; }
@@ -474,15 +584,34 @@
   .callout { background: var(--baby); border-left: 4px solid var(--rose); border-radius: 14px; padding: 14px 16px; font-size: .88rem; color: var(--ink-soft); margin-bottom: 16px; }
   .pay-grid { display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
   @media (max-width: 480px) { .pay-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
-  .qr { width: 170px; aspect-ratio: 1; border-radius: 20px; border: 3px dashed var(--rose); background: #fff; display: grid; place-items: center; text-align: center; font-size: .78rem; color: var(--ink-soft); padding: 14px; }
+  .qr { width: 170px; display: grid; gap: 8px; justify-items: center; text-align: center; font-size: .78rem; color: var(--ink-soft); }
+  .qr img { width: 170px; height: 170px; object-fit: contain; border-radius: 20px; border: 3px solid var(--blush); background: #fff; padding: 8px; }
+  .qr a { color: var(--mauve); font-weight: 600; white-space: nowrap; }
   .sum-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--nude); font-size: .95rem; }
   .sum-row.big { font-family: "Playfair Display", serif; font-weight: 700; font-size: 1.2rem; color: var(--mauve); border: 0; }
   .sheet-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
   .sheet-foot .btn { flex: 1; }
+  @media (max-width: 480px) { .sheet-foot #prev { flex: 0 0 30%; } .sheet-foot .btn { padding-left: 12px; padding-right: 12px; font-size: .92rem; white-space: normal; text-align: center; } }
   .check { display: flex; gap: 12px; align-items: flex-start; font-size: .88rem; color: var(--ink-soft); margin: 16px 0; cursor: pointer; }
   .check input { width: 22px; height: 22px; accent-color: var(--rose); flex: none; margin-top: 2px; }
   .success { text-align: center; padding: 20px 0; }
+  .success .order-no { display: inline-block; margin: 4px 0 12px; padding: 6px 16px; border-radius: 999px; background: var(--baby); color: var(--mauve); font-weight: 600; letter-spacing: .5px; }
+  [hidden] { display: none !important; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  #balance-field { margin-top: 6px; }
+  #balance-field .yn-opts span { padding: 12px 8px; font-size: .92rem; }
+  #balance-field .yn-opts label { flex: 0 1 calc(50% - 5px); }
+  @media (max-width: 480px) { #balance-field .yn-opts { flex-direction: column; } #balance-field .yn-opts label { flex-basis: auto; } }
+  .send-error { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: #fff3f2; border: 1px solid #f1b7b2; color: #8a2b25; font-size: .9rem; }
+  .send-error a { color: inherit; font-weight: 600; }
+  #next[disabled] { opacity: .7; cursor: progress; }
   .success svg { width: 120px; margin: 0 auto 16px; animation: loaderHop .7s var(--bounce) infinite alternate; }
+
+  /* Pink sparkle trail behind the mouse (see sparkles.js) */
+  .sparkle-layer { position: fixed; inset: 0; z-index: 200; pointer-events: none; overflow: hidden; filter: drop-shadow(0 0 5px rgba(232,106,138,.7)); }
+  .sparkle { position: absolute; display: block; background: radial-gradient(circle, #fff 0 10%, var(--c) 28%); will-change: transform, opacity; }
+  .sparkle.star { clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
+  .sparkle.dot { border-radius: 50%; width: 7px !important; height: 7px !important; background: radial-gradient(circle, #fff 0 35%, var(--c) 36%); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -557,7 +686,6 @@
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
     <ul class="nav-links" id="nav-links">
       <li><a href="#goodies">Our Goodies</a></li>
-      <li><a href="#how">How to Order</a></li>
       <li><a href="#know">Good to Know</a></li>
       <li><a href="#bulk">Bulk Orders</a></li>
       <li><a href="#order" class="btn btn-sm" data-order><svg class="ico" width="16" height="16"><use href="#i-heart"/></svg>Order Your Goodies</a></li>
@@ -577,8 +705,7 @@
         <p class="lead fade-up" style="--d:1.25s">Thoughtfully made, lovingly baked, and always worth that first bite.</p>
         <p class="tagline fade-up" style="--d:1.4s">Every Crave, Worth Every Crumb.</p>
         <div class="cta-row fade-up" style="--d:1.55s">
-          <a href="#order" class="btn" data-order><svg class="ico" width="18" height="18"><use href="#i-heart"/></svg>Order Your Goodies</a>
-          <a href="#goodies" class="btn btn-ghost">Explore Our Goodies</a>
+          <a href="#goodies" class="btn btn-shine"><svg class="ico" width="18" height="18"><use href="#i-heart"/></svg>Order Your Goodies</a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -598,7 +725,7 @@
   </section>
 
   <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
+    <div class="marquee-track" id="marquee-track">
       <span>Blueberry Cheesecake</span><span>BTN Muffin</span><span>Banana Cake Overload</span><span>Cookies</span><span>Every Crave, Worth Every Crumb</span>
       <span>Blueberry Cheesecake</span><span>BTN Muffin</span><span>Banana Cake Overload</span><span>Cookies</span><span>Every Crave, Worth Every Crumb</span>
     </div>
@@ -619,80 +746,25 @@
 
   <!-- 3. Why -->
   <svg class="wave wave-top" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:var(--cream)"><path d="M0 40 C 240 90, 480 0, 720 40 C 960 80, 1200 0, 1440 40 L1440 80 L0 80 Z" fill="#FCE9EC"/></svg>
-  <section class="section why" id="why">
+  <section class="section why reviews" id="why">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">Why you'll love our goodies</span>
-        <h2>Baked for the Moments That Matter</h2>
-        <p>Whether you're treating yourself after a long day, surprising someone special, or bringing goodies to a get-together, we're here to make your moments a little sweeter.</p>
+        <span class="eyebrow">Straight from the sweet tooth</span>
+        <h2>Cravings, Satisfied</h2>
+        <p>Kind words from customers who've had a bite (or the whole box).</p>
       </div>
-      <div class="grid-3">
-        <article class="why-card reveal pop" style="--delay:0s">
-          <div class="why-icon"><svg viewBox="0 0 48 48"><use href="#i-whisk"/></svg></div>
-          <h3>Made with care</h3>
-          <p>Every order is an opportunity to share a little homemade comfort and joy.</p>
-        </article>
-        <article class="why-card reveal pop" style="--delay:.12s">
-          <div class="why-icon"><svg viewBox="0 0 100 110"><use href="#i-muffin"/></svg></div>
-          <h3>Goodies for every craving</h3>
-          <p>From cakes and muffins to cookies, find a treat for your everyday sweet moments and special occasions.</p>
-        </article>
-        <article class="why-card reveal pop" style="--delay:.24s">
-          <div class="why-icon" style="color:var(--rose)"><svg viewBox="0 0 24 24" style="width:38px"><use href="#i-heart"/></svg></div>
-          <h3>Made for sharing</h3>
-          <p>Bring a box to your next gathering, surprise someone you love, or make an ordinary day feel special.</p>
-        </article>
+      <div class="rv reveal">
+        <div class="rv-track" id="rv-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Customer reviews"></div>
+        <div class="rv-nav">
+          <button type="button" class="rv-btn" id="rv-prev" aria-label="Previous review">‹</button>
+          <div class="rv-dots" id="rv-dots"></div>
+          <button type="button" class="rv-btn" id="rv-next" aria-label="Next review">›</button>
+        </div>
       </div>
     </div>
   </section>
   <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:var(--cream)"><path d="M0 0 L1440 0 L1440 40 C 1200 80, 960 0, 720 40 C 480 80, 240 0, 0 40 Z" fill="#FCE9EC"/></svg>
 
-  <!-- 4. How -->
-  <section class="section how" id="how">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">How ordering works</span>
-        <h2>Your Goodies Are Just a Few Steps Away</h2>
-      </div>
-      <div class="how-grid">
-        <ol class="steps" id="steps">
-          <span class="progress-line" id="progress-line" aria-hidden="true"></span>
-          <li class="step reveal"><span class="step-num">1</span><div><h3>Choose your goodies</h3><p>Select your preferred treats, quantities, and requested delivery date, subject to availability and confirmation.</p></div></li>
-          <li class="step reveal"><span class="step-num">2</span><div><h3>Tell us about your order</h3><p>Provide your name, email, phone number, and any known nut or milk allergies.</p></div></li>
-          <li class="step reveal"><span class="step-num">3</span><div><h3>Pay a 20% downpayment</h3><p>A deposit of at least 20% of your order total is required. Use the provided QR code to make your payment and submit your payment reference or proof as requested.</p></div></li>
-          <li class="step reveal"><span class="step-num">4</span><div><h3>Wait for confirmation</h3><p>We'll review your order and payment. You'll receive an email or text message once your order is confirmed.</p></div></li>
-          <li class="step reveal"><span class="step-num">5</span><div><h3>Get ready for something sweet</h3><p>We'll prepare your goodies for the confirmed delivery date. Your downpayment will be deducted from the final bill.</p></div></li>
-        </ol>
-        <aside class="deposit reveal">
-          <h3>A little deposit, a lot of sweetness</h3>
-          <p>To secure your order, we require a minimum 20% downpayment of the total purchase amount. This payment is credited toward your final bill, so you only pay the remaining balance when your order is ready for delivery.</p>
-          <div class="calc">
-            <label for="calc-range">Try it — your order total</label>
-            <div class="calc-total" id="calc-total">₱1,000</div>
-            <input type="range" id="calc-range" min="200" max="10000" step="50" value="1000" aria-describedby="calc-out">
-            <div class="calc-rows" id="calc-out" aria-live="polite">
-              <div><small>Min. downpayment</small><strong id="calc-dp">₱200</strong></div>
-              <div><small>Pay later</small><strong id="calc-bal">₱800</strong></div>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. CTA band -->
-  <section class="section cta-band" id="ready">
-    <div class="float-bits" aria-hidden="true">
-      <span style="left:6%;top:18%">♥</span><span style="right:8%;top:26%;animation-delay:-2s">✦</span><span style="left:14%;bottom:14%;animation-delay:-3s">✦</span><span style="right:16%;bottom:18%;animation-delay:-1s">♥</span>
-    </div>
-    <div class="wrap reveal">
-      <span class="eyebrow" style="color:var(--baby)">Ready to place an order?</span>
-      <h2>Let's Make Your Cravings Happen!</h2>
-      <p>Your next favorite treat might be just one order away. Choose your goodies, tell us what you're craving, and let's make something sweet happen.</p>
-      <p style="margin-top:28px"><a href="#order" class="btn btn-light" data-order><svg class="ico" width="18" height="18"><use href="#i-heart"/></svg>Start My Order</a></p>
-      <p class="fine"><b>Please note:</b> Submitting an order request does not automatically confirm your booking. Your order is confirmed only after you receive our email or text confirmation.</p>
-    </div>
-  </section>
 
   <!-- 6. Know -->
   <section class="section know" id="know">
@@ -706,7 +778,7 @@
         <details class="tip reveal"><summary><span class="ti">📅</span>Need to change your delivery date?<span class="chev">+</span></summary><div class="tip-body">No worries! Please notify us at least 3 days before your scheduled delivery date so we can review and accommodate your request, subject to availability.</div></details>
         <details class="tip reveal" style="--delay:.08s"><summary><span class="ti">🧁</span>Availability may vary<span class="chev">+</span></summary><div class="tip-body">Our goodies are prepared in batches, so some items may not always be available. We'll let you know if any item in your order cannot be accommodated.</div></details>
         <details class="tip reveal"><summary><span class="ti">🎉</span>Ordering for a group?<span class="chev">+</span></summary><div class="tip-body">Planning a celebration, event, or office treat? We welcome bulk orders with a minimum of 5 units. Please contact us to discuss your order and availability.</div></details>
-        <details class="tip reveal" style="--delay:.08s"><summary><span class="ti">💗</span>Downpayment and remaining balance<span class="chev">+</span></summary><div class="tip-body">A minimum 20% deposit is required, and this amount is deducted from your final bill. Please follow the payment instructions provided during ordering.</div></details>
+        <details class="tip reveal" style="--delay:.08s"><summary><span class="ti">💗</span>Downpayment and remaining balance<span class="chev">+</span></summary><div class="tip-body">A minimum 50% deposit is required, and this amount is deducted from your final bill. Please follow the payment instructions provided during ordering.</div></details>
         <details class="tip reveal"><summary><span class="ti">✉️</span>Order confirmation<span class="chev">+</span></summary><div class="tip-body">We'll send you an email or text message once your order is confirmed. Please wait for our confirmation before treating your order as finalized.</div></details>
       </div>
       <div class="allergy reveal" role="note">
@@ -728,18 +800,23 @@
           <h2>Sweetness Is Better Shared.</h2>
           <p class="lead">Need five or more goodies for a birthday, family gathering, celebration, or office treat? We'd love to hear from you!</p>
           <p class="lead">Contact us for bulk orders, product availability, and scheduling.</p>
-          <a class="btn btn-ghost" href="mailto:thecraveandcrumblebakes@gmail.com?subject=Bulk%20order%20inquiry">Inquire About Bulk Orders</a>
+          <a class="btn btn-ghost" href="mailto:thecraveandcrumble@gmail.com?subject=Bulk%20order%20inquiry">Inquire About Bulk Orders</a>
         </div>
         <div class="contact">
           <div class="contact-item">
             <span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span>
-            <span class="cv"><small>Email us</small><a href="mailto:thecraveandcrumblebakes@gmail.com">thecraveandcrumblebakes@gmail.com</a></span>
-            <button class="copy-btn" data-copy="thecraveandcrumblebakes@gmail.com">Copy</button>
+            <span class="cv"><small>Email us</small><a href="mailto:thecraveandcrumble@gmail.com">thecraveandcrumble@gmail.com</a></span>
+            <button class="copy-btn" data-copy="thecraveandcrumble@gmail.com">Copy</button>
           </div>
           <div class="contact-item">
             <span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
             <span class="cv"><small>Call or text</small><a href="tel:+639274083196">+63 927 408 3196</a></span>
             <button class="copy-btn" data-copy="+63 927 408 3196">Copy</button>
+          </div>
+          <div class="contact-item">
+            <span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3.1h-3V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.2a21 21 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4.1v2.3H7.7v3.1h2.6V21z"/></svg></span>
+            <span class="cv"><small>Visit and message us on Facebook</small><a href="https://www.facebook.com/thecraveandcrumble/" target="_blank" rel="noopener">facebook.com/thecraveandcrumble</a></span>
+            <a class="copy-btn" href="https://www.facebook.com/thecraveandcrumble/" target="_blank" rel="noopener" aria-label="Visit The Crave &amp; Crumble on Facebook">Visit Us</a>
           </div>
         </div>
       </div>
@@ -768,6 +845,12 @@
 <button class="cart-pill" id="cart-pill" data-order aria-label="Open your order"><span class="count" id="cart-count">0</span>Review my order</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- Full-size review screenshot -->
+<dialog class="shot-view" id="shot-view" aria-label="Original review">
+  <img src="" alt="">
+  <button type="button" class="close" data-shut aria-label="Close">×</button>
+</dialog>
+
 <!-- Order modal -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-bg" data-close></div>
@@ -775,8 +858,8 @@
     <div class="sheet-head">
       <h2 id="modal-title">Order Your Goodies</h2>
       <button class="close" data-close aria-label="Close">×</button>
-      <div class="progress" id="progress"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="step-label" id="step-label">Step 1 of 5 · Your details</div>
+      <div class="progress" id="progress"><span></span><span></span><span></span></div>
+      <div class="step-label" id="step-label">Step 1 of 3 · Your details</div>
     </div>
     <form class="sheet-body" id="order-form" novalidate>
       <!-- Step 1 -->
@@ -786,62 +869,100 @@
           <div class="field"><label for="f-first">First name</label><input id="f-first" name="first" autocomplete="given-name" required><div class="msg">Please add your first name.</div></div>
           <div class="field"><label for="f-last">Last name</label><input id="f-last" name="last" autocomplete="family-name" required><div class="msg">Please add your last name.</div></div>
         </div>
-        <div class="field"><label for="f-email">Email address</label><input id="f-email" name="email" type="email" autocomplete="email" required><div class="msg">Please enter a valid email.</div></div>
-        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+63 9XX XXX XXXX" required><div class="msg">Please add a phone number we can text.</div></div>
+        <div class="two">
+          <div class="field"><label for="f-email">Email address <span class="opt">(optional)</span></label><input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="email-note"><div class="note" id="email-note">We need your email address to send your invoice.</div><div class="msg">That email doesn't look right. Please check it, or leave it blank.</div></div>
+          <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+63 9XX XXX XXXX" required aria-describedby="phone-note"><div class="note" id="phone-note">Required, so we can contact you about your order.</div><div class="msg">Please add a phone number so we can contact you.</div></div>
+        </div>
+        <div class="trap" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
       </div>
       <!-- Step 2 -->
       <div class="pane" data-step="2" data-title="Your goodies">
-        <h3>Pick your treats</h3>
-        <div class="qty-list" id="qty-list"></div>
-        <div class="field" id="items-field"><div class="msg">Add at least one goodie to continue.</div></div>
-        <div class="field"><label for="f-date">Requested delivery date</label><input id="f-date" name="date" type="date" required><div class="msg">Please choose a delivery date.</div></div>
-        <p class="hint">Your requested date is subject to availability and only final once we confirm it. Ordering 5 or more for an event? See <a href="#bulk" data-close>bulk orders</a>.</p>
+        <div class="pane-cols">
+          <div>
+            <h3>Pick your treats</h3>
+            <div class="qty-list" id="qty-list"></div>
+            <div class="cart-total" id="cart-total">
+              <span>Total <small id="ct-count">No goodies yet</small></span>
+              <b class="ct-amount" id="ct-amount" aria-hidden="true">₱0</b>
+              <span class="sr-only" id="ct-said" aria-live="polite"></span>
+            </div>
+            <div class="field" id="items-field"><div class="msg">Add at least one goodie to continue.</div></div>
+          </div>
+          <div>
+            <div class="field" id="handover-field">
+              <fieldset class="yn"><legend>Pick up or delivery?</legend>
+                <div class="yn-opts"><label><input type="radio" name="handover" value="Pick up"><span>Pick up</span></label><label><input type="radio" name="handover" value="Delivery"><span>Delivery</span></label></div>
+              </fieldset>
+              <div class="note">For delivery, we'll add a delivery fee to your bill.</div>
+              <div class="msg">Please choose pick up or delivery.</div>
+            </div>
+            <div class="field" id="date-field">
+              <label for="date-btn" id="date-label">Requested date</label>
+              <input type="hidden" id="f-date" name="date">
+              <div class="date-wrap">
+                <button type="button" class="date-btn" id="date-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal"><span id="date-text" class="placeholder">Choose a date</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+                <div class="cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
+                  <div class="cal-head"><button type="button" class="cal-nav" data-cal="-1" aria-label="Previous month">‹</button><b id="cal-title" aria-live="polite"></b><button type="button" class="cal-nav" data-cal="1" aria-label="Next month">›</button></div>
+                  <div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+                  <div class="cal-grid" id="cal-grid"></div>
+                </div>
+              </div>
+              <div class="msg">Please choose a date.</div>
+            </div>
+            <p class="hint">Ordering 5 or more for an event? See <a href="#bulk" data-close>bulk orders</a>.</p>
+            <div class="field"><label for="f-notes">Other notes <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="4" placeholder="Any special requests or allergens we need to be aware of, like nuts, milk, etc."></textarea></div>
+            <div class="callout">Your allergy declaration helps us assess your request, but it does not guarantee an allergen-free product. Please contact us before ordering to discuss ingredient and cross-contact concerns.</div>
+          </div>
+        </div>
       </div>
       <!-- Step 3 -->
-      <div class="pane" data-step="3" data-title="Allergy information">
-        <h3>Allergy check</h3>
-        <fieldset class="yn"><legend class="field">Does anyone have a <b>nut</b> allergy?</legend>
-          <div class="yn-opts"><label><input type="radio" name="nuts" value="Yes"><span>Yes</span></label><label><input type="radio" name="nuts" value="No" checked><span>No</span></label></div>
-        </fieldset>
-        <fieldset class="yn"><legend class="field">Does anyone have a <b>milk</b> allergy?</legend>
-          <div class="yn-opts"><label><input type="radio" name="milk" value="Yes"><span>Yes</span></label><label><input type="radio" name="milk" value="No" checked><span>No</span></label></div>
-        </fieldset>
-        <div class="field"><label for="f-notes">Other allergy notes (optional)</label><textarea id="f-notes" name="notes" rows="3"></textarea></div>
-        <div class="callout">Your allergy declaration helps us assess your request, but it does not guarantee an allergen-free product. Please contact us before ordering to discuss ingredient and cross-contact concerns.</div>
-      </div>
-      <!-- Step 4 -->
-      <div class="pane" data-step="4" data-title="Downpayment">
+      <div class="pane" data-step="3" data-title="Downpayment">
         <h3>Secure it with a downpayment</h3>
         <div class="pay-grid">
-          <!-- TODO: replace this placeholder with your real payment QR code image -->
-          <div class="qr">Your payment QR code goes here</div>
+          <div class="qr">
+            <img src="assets/payment/instapay-qr.png" alt="InstaPay QR code for The Crave &amp; Crumble" width="236" height="239">
+            <span>Scan with any InstaPay bank or e-wallet app.</span>
+            <a href="assets/payment/instapay-qr.png" download="crave-and-crumble-instapay-qr.png">Save QR code</a>
+          </div>
           <div>
             <div class="sum-row"><span>Order total</span><b id="p-total">₱0</b></div>
-            <div class="sum-row"><span>Minimum 20% downpayment</span><b id="p-min">₱0</b></div>
+            <div class="sum-row"><span>Minimum 50% downpayment</span><b id="p-min">₱0</b></div>
             <div class="sum-row"><span>Remaining balance</span><b id="p-bal">₱0</b></div>
           </div>
         </div>
         <div class="two">
-          <div class="field"><label for="f-paid">Amount you're paying (₱)</label><input id="f-paid" name="paid" type="number" inputmode="decimal" min="0" step="1" required><div class="msg" id="paid-msg">Minimum downpayment is 20%.</div></div>
-          <div class="field"><label for="f-ref">Payment reference no.</label><input id="f-ref" name="ref" required><div class="msg">Please add your payment reference.</div></div>
+          <div class="field"><label for="f-paid">Amount you're paying (₱)</label><input id="f-paid" name="paid" type="number" inputmode="decimal" min="0" step="1" required><div class="msg" id="paid-msg">Minimum downpayment is 50%.</div></div>
+          <div class="field"><label for="f-paymethod">How are you paying?</label>
+            <select id="f-paymethod" name="paymethod" required>
+              <option value="">Choose one</option>
+              <option>GCash</option>
+              <option>Maya</option>
+              <option>Bank Transfer</option>
+              <option>Others</option>
+            </select>
+            <div class="msg">Please choose how you're paying.</div></div>
+        </div>
+        <div class="field" id="balance-field">
+          <fieldset class="yn"><legend>How will you pay the remaining balance?</legend>
+            <div class="yn-opts"><label><input type="radio" name="balance" value="transfer"><span>Bank transfer (InstaPay QR)</span></label><label id="bal-cash"><input type="radio" name="balance" value="cash"><span>Cash on pick-up</span></label></div>
+          </fieldset>
+          <div class="note" id="bal-note">Cash is for pick-up orders only.</div>
+          <div class="msg">Please choose how you'll pay the rest.</div>
         </div>
         <p class="hint">You're welcome to pay more than the minimum. Keep a screenshot of your payment in case we ask for proof.</p>
-      </div>
-      <!-- Step 5 -->
-      <div class="pane" data-step="5" data-title="Review & submit">
-        <h3>One last look</h3>
-        <div id="review"></div>
-        <label class="check"><input type="checkbox" id="f-terms" required><span>I understand this is an order <b>request</b>; it is confirmed only after I receive an email or text confirmation. My downpayment will be deducted from my final bill.</span></label>
-        <div class="field" id="terms-field"><div class="msg">Please tick the box to continue.</div></div>
+        <div class="send-error" id="send-error" role="alert" hidden>
+          Sorry, your order didn't go through. Please try again, or <a id="mail-fallback" href="#">send it to us by email instead</a>.
+        </div>
       </div>
       <!-- Success -->
-      <div class="pane" data-step="6">
+      <div class="pane" data-step="4">
         <div class="success">
           <svg viewBox="0 0 120 100"><use href="#i-cheesecake"/></svg>
-          <h3>Yay! Your order request is ready.</h3>
-          <p class="hint">Your email app should open with your order summary. Hit send, and we'll review your order and payment, then confirm by email or text.</p>
-          <p class="hint">Didn't open? Email <a href="mailto:thecraveandcrumblebakes@gmail.com">thecraveandcrumblebakes@gmail.com</a> or text +63 927 408 3196.</p>
-          <a class="btn" id="mail-again" href="#">Open email again</a>
+          <h3>Yay! We've received your order request.</h3>
+          <div class="order-no" id="order-no" hidden></div>
+          <p class="hint" id="inbox-line" hidden></p>
+          <p class="hint">We'll check your downpayment, then confirm your order by text or email.</p>
+          <p class="hint">Questions? Email <a href="mailto:thecraveandcrumble@gmail.com">thecraveandcrumble@gmail.com</a> or text +63 927 408 3196.</p>
         </div>
       </div>
 
@@ -853,30 +974,26 @@
   </div>
 </div>
 
-<script>
+<script type="module" src="sparkles.js"></script>
+<script type="module">
+import { GOODIES, visibleGoodies, fetchAvailability, hiddenIds, photosOf } from './goodies.js';
+import { AVAILABILITY_URL } from './firebase-config.js';
+import { REVIEWS, initials, sourceLine } from './reviews.js';
+import { monthGrid, formatDate, addDays, isoDate } from './calendar.js';
+import { ORDER_STEPS, detailsErrors, orderSummaryLines, minDownpayment, rollValue, LEAD_DAYS } from './order-logic.js';
+
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const peso = n => '₱' + Math.round(n).toLocaleString('en-PH');
 
-  // Prices are placeholders — set your real prices here (₱ per unit).
-  const PRODUCTS = [
-    { id: 'cheesecake', name: 'Blueberry Cheesecake', icon: 'i-cheesecake', vb: '0 0 120 100', price: 350,
-      desc: 'Creamy, dreamy, and topped with blueberry goodness. A delightful treat for cheesecake lovers and special little celebrations.',
-      quip: 'A creamy little moment of happiness.', crumbs: ['#5B5FA8', '#F7E3C8', '#D9A066'] },
-    { id: 'muffin', name: 'BTN Muffin', icon: 'i-muffin', vb: '0 0 100 110', price: 80,
-      desc: 'Your muffin moment, made extra special. A cozy baked treat for snack breaks, sharing, or whenever a little sweetness sounds just right.',
-      quip: 'Small treat, happy heart.', crumbs: ['#C98B5B', '#5A3325', '#F2B6BE'] },
-    { id: 'banana', name: 'Banana Cake Overload', icon: 'i-banana', vb: '0 0 130 90', price: 300,
-      desc: "Comforting banana cake for those days when one little slice simply isn't enough. Perfect for sharing—or keeping all to yourself.",
-      quip: 'Banana goodness in every bite.', crumbs: ['#FFE59A', '#E9C58A', '#B9773F'] },
-    { id: 'cookies', name: 'Cookies', icon: 'i-cookie', vb: '0 0 100 100', price: 60,
-      desc: 'Little bites of happiness with a delightful crunch and comforting homemade charm. Perfect for gifting, sharing, or satisfying a cookie craving.',
-      quip: 'One more cookie? Absolutely.', crumbs: ['#E8B77A', '#5A3325', '#D9A066'] },
-  ];
+  // Goodies (names, prices, pictures) live in goodies.js, shared with the admin page.
+  // PRODUCTS = every goodie (cart and order summary). MENU = only the ones switched on.
+  const PRODUCTS = GOODIES;
+  let MENU = GOODIES;
   const cart = Object.fromEntries(PRODUCTS.map(p => [p.id, 0]));
-  const icon = p => `<svg viewBox="${p.vb}"><use href="#${p.icon}"/></svg>`;
+  const pic = p => `<img class="kind-${p.kind}" src="${p.image}" alt="" width="400" height="400" loading="lazy" decoding="async">`;
 
   // ---------- Loader & hero ----------
   const start = () => {
@@ -933,26 +1050,80 @@
 
   // ---------- Products ----------
   const grid = $('#product-grid');
-  grid.innerHTML = PRODUCTS.map((p, k) => `
+  // Soft placeholder cards while the on/off switches load (normally under a second)
+  grid.setAttribute('aria-busy', 'true');
+  grid.innerHTML = Array.from({ length: 4 }, () => `
+    <div class="card skeleton" aria-hidden="true"><div class="card-art"></div><i></i><i></i><i></i></div>`).join('');
+
+  // A card picture that swipes between several photos of the same goodie
+  const galleryArt = p => {
+    const photos = photosOf(p);
+    return `<div class="card-art kind-photo gallery" data-crumb>
+        <div class="g-track" tabindex="0" role="group" aria-label="${p.name} photos. Swipe for more.">${photos.map(src => `<img src="${src}" alt="" width="400" height="400" loading="lazy" decoding="async">`).join('')}</div>
+        <button type="button" class="swipe-hint" aria-label="See the next photo of ${p.name}">Swipe <span class="arr" aria-hidden="true">→</span></button>
+        <div class="g-dots">${photos.map((_, i) => `<button type="button" data-dot="${i}" aria-label="Photo ${i + 1} of ${photos.length}"${i ? '' : ' class="on" aria-current="true"'}></button>`).join('')}</div>
+      </div>`;
+  };
+  // Once a gallery is on screen, the photos slide a little to the left and back, showing there's more to see
+  const peekIO = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    peekIO.unobserve(en.target);
+    if (reduce) return;
+    $$('img', en.target).forEach(img => img.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-34px)' }, { transform: 'translateX(0)' }],
+      { duration: 1100, delay: 900, easing: 'ease-in-out' }));
+  }), { threshold: .6 });
+  const wireGalleries = () => $$('.gallery', grid).forEach(g => {
+    const track = $('.g-track', g), dots = $$('[data-dot]', g), hint = $('.swipe-hint', g);
+    const at = () => Math.round(track.scrollLeft / track.clientWidth);
+    const goTo = i => track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    track.addEventListener('scroll', () => {
+      const i = at();
+      dots.forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+      if (i > 0) hint.classList.add('gone');
+    }, { passive: true });
+    hint.addEventListener('click', e => { e.stopPropagation(); goTo((at() + 1) % dots.length); });
+    dots.forEach((d, k) => d.addEventListener('click', e => { e.stopPropagation(); goTo(k); }));
+    peekIO.observe(track);
+  });
+
+  const renderGrid = list => {
+    grid.removeAttribute('aria-busy');
+    $('#goodies .note-small').hidden = !list.length;
+    if (!list.length) {
+      grid.innerHTML = '<p class="menu-empty">Fresh treats are on their way - check back soon!</p>';
+      return;
+    }
+    grid.innerHTML = list.map((p, k) => `
     <article class="card reveal" style="--delay:${k * .1}s" data-id="${p.id}">
       <button class="add" aria-label="Add ${p.name} to order" data-add="${p.id}">+</button>
-      <div class="card-art" data-crumb>${icon(p)}</div>
+      ${photosOf(p).length > 1 ? galleryArt(p) : `<div class="card-art kind-${p.kind}" data-crumb>${pic(p)}</div>`}
       <h3>${p.name}</h3>
+      ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
       <p>${p.desc}</p>
       <p class="quip">${p.quip}</p>
     </article>`).join('');
+    $$('.reveal', grid).forEach(el => io.observe(el));
+    wireGalleries();
 
-  // 3D tilt on hover (pointer devices only)
-  if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.card').forEach(card => {
-      card.addEventListener('pointermove', e => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        card.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
+    // 3D tilt on hover (pointer devices only)
+    if (!reduce && matchMedia('(hover: hover)').matches) {
+      $$('.card', grid).forEach(card => {
+        card.addEventListener('pointermove', e => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+          card.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
+        });
+        card.addEventListener('pointerleave', () => card.style.transform = '');
       });
-      card.addEventListener('pointerleave', () => card.style.transform = '');
-    });
-  }
+    }
+  };
+
+  // Scrolling name strip below the hero lists only the goodies on sale
+  const renderMarquee = list => {
+    const once = [...list.map(p => p.name), 'Every Crave, Worth Every Crumb'].map(n => `<span>${n}</span>`).join('');
+    $('#marquee-track').innerHTML = once + once;
+  };
 
   // ---------- Crumb burst ----------
   const burst = (x, y, colors = ['#D9A066', '#F2B6BE', '#C96A73', '#5A3325'], count = 18) => {
@@ -977,7 +1148,8 @@
     const card = t.closest('.card');
     const p = card && PRODUCTS.find(p => p.id === card.dataset.id);
     burst(e.clientX, e.clientY, p ? p.crumbs : undefined);
-    const svg = t.tagName === 'svg' ? t : t.querySelector('svg');
+    const track = t.querySelector('.g-track');
+    const svg = t.tagName === 'svg' ? t : track ? $$('img', track)[Math.round(track.scrollLeft / track.clientWidth)] : t.querySelector('img, svg');
     svg && svg.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82) rotate(-6deg)' }, { transform: 'scale(1.08) rotate(3deg)' }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
   });
 
@@ -990,6 +1162,30 @@
     $('#cart-count').textContent = n;
     pill.classList.toggle('show', n > 0 && !$('#modal').classList.contains('open'));
     renderQty();
+    rollTotal();
+  };
+
+  // Step 2 total: rolls up or down to the new amount whenever a goodie is added or removed
+  let shownTotal = 0, rollId = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const rollTotal = () => {
+    const to = cartTotal(), n = cartCount(), from = shownTotal, el = $('#ct-amount');
+    $('#cart-total').classList.toggle('empty', n === 0);
+    $('#ct-count').textContent = n ? `${n} goodie${n > 1 ? 's' : ''}` : 'No goodies yet';
+    if (to === from) return;
+    shownTotal = to;
+    $('#ct-said').textContent = `Total ${peso(to)}`;
+    const id = ++rollId;
+    if (calm.matches) { el.textContent = peso(to); return; }
+    el.classList.remove('up', 'down'); void el.offsetWidth; el.classList.add(to > from ? 'up' : 'down');
+    const start = performance.now(), MS = 500;
+    const frame = now => {
+      if (id !== rollId) return;
+      const p = (now - start) / MS;
+      el.textContent = peso(rollValue(from, to, p));
+      if (p < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   };
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-add]');
@@ -1018,28 +1214,57 @@
   }), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
-  // Steps progress line follows scroll
-  const steps = $('#steps'), line = $('#progress-line'), stepEls = $$('.step', steps);
-  const trackSteps = () => {
-    const r = steps.getBoundingClientRect();
-    const mid = innerHeight * .6;
-    const h = Math.max(0, Math.min(r.height - 60, mid - r.top - 30));
-    line.style.height = h + 'px';
-    stepEls.forEach(s => s.classList.toggle('lit', s.getBoundingClientRect().top + 28 < mid));
+  // ---------- Reviews carousel ----------
+  const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const reviewCard = r => r.placeholder
+    ? `<article class="rv-card rv-soon"><span class="rv-soon-icon" aria-hidden="true">💌</span><b>More sweet words on the way</b><p>Tried our goodies? We'd love to hear what you think.</p></article>`
+    : `<article class="rv-card">
+        <button type="button" class="rv-shot" data-shot="${r.screenshot}" aria-label="View ${escHtml(r.name)}'s original review full size">
+          <img src="${r.screenshot}" alt="Screenshot of ${escHtml(r.name)}'s review" loading="lazy" decoding="async">
+          <span class="rv-zoom" aria-hidden="true">Tap to view</span>
+        </button>
+        <blockquote><p>${escHtml(r.quote)}</p></blockquote>
+        <div class="rv-who">${r.photo ? `<img class="rv-av" src="${r.photo}" alt="" width="44" height="44">` : `<span class="rv-av" aria-hidden="true">${initials(r.name)}</span>`}<span><b>${escHtml(r.name)}</b><small>${escHtml(sourceLine(r))}</small></span></div>
+      </article>`;
+  const rvTrack = $('#rv-track'), rvDots = $('#rv-dots');
+  rvTrack.innerHTML = REVIEWS.map(reviewCard).join('');
+  const rvCards = $$('.rv-card', rvTrack);
+  let rvStops = [];
+  // Where the track can stop: one stop per card, but never past the end
+  const rvMeasure = () => {
+    const max = rvTrack.scrollWidth - rvTrack.clientWidth, base = rvCards[0].offsetLeft;
+    rvStops = [...new Set(rvCards.map(c => Math.min(Math.round(c.offsetLeft - base), Math.max(0, Math.round(max)))))];
+    rvDots.innerHTML = rvStops.map((_, i) => `<button type="button" aria-label="Show review ${i + 1} of ${rvStops.length}"></button>`).join('');
+    rvMark();
   };
-  addEventListener('scroll', trackSteps, { passive: true }); trackSteps();
-
-  // Deposit calculator
-  const range = $('#calc-range');
-  const bumpEl = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
-  const calc = () => {
-    const v = +range.value;
-    $('#calc-total').textContent = peso(v);
-    $('#calc-dp').textContent = peso(v * .2);
-    $('#calc-bal').textContent = peso(v * .8);
-    bumpEl($('#calc-dp'));
-  };
-  range.addEventListener('input', calc);
+  const rvAt = () => rvStops.reduce((best, x, i) => Math.abs(x - rvTrack.scrollLeft) < Math.abs(rvStops[best] - rvTrack.scrollLeft) ? i : best, 0);
+  const rvMark = () => { const i = rvAt(); $$('button', rvDots).forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); }); };
+  const rvGo = i => { const n = rvStops.length; rvTrack.scrollTo({ left: rvStops[(i + n) % n], behavior: reduce ? 'auto' : 'smooth' }); };
+  rvTrack.addEventListener('scroll', rvMark, { passive: true });
+  $('#rv-next').addEventListener('click', () => { rvPause(); rvGo(rvAt() + 1); });
+  $('#rv-prev').addEventListener('click', () => { rvPause(); rvGo(rvAt() - 1); });
+  rvDots.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rvPause(); rvGo($$('button', rvDots).indexOf(b)); });
+  addEventListener('resize', rvMeasure);
+  rvMeasure();
+  // Tap a screenshot to see the original review full size
+  const shotView = $('#shot-view');
+  rvTrack.addEventListener('click', e => {
+    const b = e.target.closest('[data-shot]');
+    if (!b) return;
+    rvPause();
+    $('img', shotView).src = b.dataset.shot;
+    $('img', shotView).alt = b.querySelector('img').alt;
+    shotView.showModal();
+  });
+  shotView.addEventListener('click', e => { if (e.target === shotView || e.target.closest('[data-shut]')) shotView.close(); });
+  // Moves on by itself every 6 seconds while on screen; waits while someone is reading or using it
+  let rvSeen = false, rvHover = false, rvQuietUntil = 0;
+  const rvPause = () => { rvQuietUntil = Date.now() + 12000; };
+  ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(ev => rvTrack.addEventListener(ev, rvPause, { passive: true }));
+  rvTrack.addEventListener('mouseenter', () => { rvHover = true; });
+  rvTrack.addEventListener('mouseleave', () => { rvHover = false; });
+  new IntersectionObserver(([en]) => { rvSeen = en.isIntersecting; }, { threshold: .4 }).observe(rvTrack);
+  if (!reduce) setInterval(() => { if (rvSeen && !rvHover && Date.now() > rvQuietUntil && !document.hidden && rvStops.length > 1) rvGo(rvAt() + 1); }, 6000);
 
   // ---------- Order modal ----------
   const modal = $('#modal'), form = $('#order-form');
@@ -1053,7 +1278,7 @@
   };
   const closeModal = () => {
     modal.classList.remove('open'); document.body.style.overflow = '';
-    if (step === 6) { resetOrder(); }
+    if (step === 4) { resetOrder(); }
     syncCart();
     lastFocus && lastFocus.focus && lastFocus.focus();
   };
@@ -1065,9 +1290,10 @@
 
   // Quantity list
   const renderQty = () => {
-    $('#qty-list').innerHTML = PRODUCTS.map(p => `
+    if (!MENU.length) { $('#qty-list').innerHTML = '<p class="qty-empty">Nothing is available to order right now. Please check back soon.</p>'; return; }
+    $('#qty-list').innerHTML = MENU.map(p => `
       <div class="qty ${cart[p.id] ? 'has' : ''}">
-        ${icon(p)}
+        ${pic(p)}
         <div><b>${p.name}</b><small>${peso(p.price)} each</small></div>
         <div class="stepper"><button type="button" data-dec="${p.id}" aria-label="Remove one ${p.name}">−</button><output aria-live="polite">${cart[p.id]}</output><button type="button" data-inc="${p.id}" aria-label="Add one ${p.name}">+</button></div>
       </div>`).join('');
@@ -1083,116 +1309,222 @@
     const btn = $(`[data-${inc ? 'inc' : 'dec'}="${id}"]`); btn && btn.focus();
   });
 
-  // Delivery date — earliest selectable is 3 days out (adjust LEAD_DAYS as needed)
-  const LEAD_DAYS = 3;
-  const d = new Date(); d.setDate(d.getDate() + LEAD_DAYS);
-  $('#f-date').min = d.toISOString().slice(0, 10);
+  // Delivery date: the earliest selectable day is LEAD_DAYS out (set in order-logic.js, shared with the server)
+  const MIN_DATE = addDays(isoDate(new Date()), LEAD_DAYS);
+  $('#f-date').min = MIN_DATE;
+
+  // Calendar: opens under the date box; arrow keys move, Enter picks, Esc closes
+  const cal = $('#cal'), calBtn = $('#date-btn'), calGrid = $('#cal-grid');
+  let calY, calM;
+  const calRender = focusIso => {
+    $('#cal-title').textContent = new Date(calY, calM, 1).toLocaleString('en-AU', { month: 'long', year: 'numeric' });
+    const minY = +MIN_DATE.slice(0, 4), minM = +MIN_DATE.slice(5, 7) - 1;
+    $('[data-cal="-1"]', cal).disabled = calY < minY || (calY === minY && calM <= minM);
+    const chosen = $('#f-date').value;
+    const days = monthGrid(calY, calM, { min: MIN_DATE, selected: chosen, today: isoDate(new Date()) }).flat();
+    const target = focusIso || days.find(x => x.selected && !x.outside)?.iso || days.find(x => !x.disabled && !x.outside)?.iso;
+    calGrid.innerHTML = days.map(x => `<button type="button" class="cal-day${x.outside ? ' outside' : ''}${x.today ? ' today' : ''}${x.selected ? ' selected' : ''}" data-iso="${x.iso}" aria-label="${formatDate(x.iso)}"${x.selected ? ' aria-pressed="true"' : ''}${x.disabled ? ' disabled' : ''} tabindex="${x.iso === target ? 0 : -1}">${x.day}</button>`).join('');
+    return target;
+  };
+  const calFocus = iso => { const b = $(`[data-iso="${iso}"]`, calGrid); b && b.focus(); };
+  const calShow = iso => { const [y, m] = iso.split('-').map(Number); calY = y; calM = m - 1; calFocus(calRender(iso)); };
+  const calOpen = () => {
+    cal.hidden = false; calBtn.setAttribute('aria-expanded', 'true');
+    calShow($('#f-date').value || MIN_DATE);
+  };
+  const calClose = (refocus = true) => {
+    if (cal.hidden) return;
+    cal.hidden = true; calBtn.setAttribute('aria-expanded', 'false');
+    refocus && calBtn.focus();
+  };
+  const calPick = iso => {
+    $('#f-date').value = iso;
+    $('#date-text').textContent = formatDate(iso);
+    $('#date-text').classList.remove('placeholder');
+    $('#date-field').classList.remove('err');
+    calClose();
+  };
+  calBtn.addEventListener('click', () => (cal.hidden ? calOpen() : calClose()));
+  cal.addEventListener('click', e => {
+    const nav = e.target.closest('[data-cal]'), day = e.target.closest('.cal-day');
+    if (nav) { calM += +nav.dataset.cal; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } calRender(); }
+    else if (day && !day.disabled) calPick(day.dataset.iso);
+  });
+  cal.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); calClose(); return; }
+    const day = e.target.closest('.cal-day');
+    if (!day) return;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, PageUp: -30, PageDown: 30 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    let next = addDays(day.dataset.iso, step);
+    if (next < MIN_DATE) next = MIN_DATE;
+    const [y, m] = next.split('-').map(Number);
+    if (y !== calY || m - 1 !== calM) calShow(next); else { $$('.cal-day', calGrid).forEach(b => b.tabIndex = -1); const b = $(`[data-iso="${next}"]`, calGrid); b.tabIndex = 0; b.focus(); }
+  });
+  document.addEventListener('pointerdown', e => { if (!cal.hidden && !e.target.closest('.date-wrap')) calClose(false); });
 
   const fieldOf = el => el.closest('.field');
   const setErr = (el, bad) => { const f = fieldOf(el); f && f.classList.toggle('err', bad); return !bad; };
   $$('input, textarea', form).forEach(el => el.addEventListener('input', () => { const f = fieldOf(el); f && f.classList.remove('err'); }));
 
+  form.addEventListener('change', e => {
+    if (e.target.name === 'handover') {
+      $('#date-label').textContent = e.target.value === 'Delivery' ? 'Requested delivery date' : 'Requested pick-up date';
+      $('#handover-field').classList.remove('err');
+    }
+    if (e.target.id === 'f-paymethod') fieldOf(e.target).classList.remove('err');
+    if (e.target.name === 'balance') $('#balance-field').classList.remove('err');
+  });
+
   const validate = s => {
     let ok = true;
     if (s === 1) {
-      ok = setErr($('#f-first'), !$('#f-first').value.trim()) & ok;
-      ok = setErr($('#f-last'), !$('#f-last').value.trim()) & ok;
-      ok = setErr($('#f-email'), !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f-email').value.trim())) & ok;
-      ok = setErr($('#f-phone'), $('#f-phone').value.replace(/\D/g, '').length < 7) & ok;
+      const bad = detailsErrors({ first: val('first'), last: val('last'), email: val('email'), phone: val('phone') });
+      ['first', 'last', 'email', 'phone'].forEach(n => setErr($('#f-' + n), bad.includes(n)));
+      ok = !bad.length;
     }
     if (s === 2) {
       ok = setErr($('#items-field').firstElementChild, cartCount() === 0) && ok;
       $('#items-field').classList.toggle('err', cartCount() === 0);
-      ok = setErr($('#f-date'), !$('#f-date').value || $('#f-date').value < $('#f-date').min) && ok;
+      ok = setErr($('#f-date'), !$('#f-date').value || $('#f-date').value < MIN_DATE) && ok;
+      const picked = !!form.elements.handover.value;
+      $('#handover-field').classList.toggle('err', !picked);
+      ok = picked && ok;
     }
-    if (s === 4) {
-      const min = Math.ceil(cartTotal() * .2);
+    if (s === 3) {
+      const min = minDownpayment(cartTotal());
       const paid = +$('#f-paid').value;
-      $('#paid-msg').textContent = `Minimum downpayment is ${peso(min)}.`;
-      ok = setErr($('#f-paid'), !(paid >= min)) && ok;
-      ok = setErr($('#f-ref'), !$('#f-ref').value.trim()) && ok;
+      const total = cartTotal();
+      $('#paid-msg').textContent = paid > total ? `That's more than your order total of ${peso(total)}.` : `Minimum downpayment is ${peso(min)}.`;
+      ok = setErr($('#f-paid'), !(paid >= min && paid <= total && Number.isInteger(paid))) && ok;
+      ok = setErr($('#f-paymethod'), !$('#f-paymethod').value) && ok;
+      const needBal = balanceShown();
+      $('#balance-field').classList.toggle('err', needBal && !balanceChoice());
+      ok = !(needBal && !balanceChoice()) && ok;
     }
-    if (s === 5) {
-      ok = $('#f-terms').checked;
-      $('#terms-field').classList.toggle('err', !ok);
-    }
-    if (!ok) { const bad = form.querySelector('.pane.active .err input, .pane.active .err'); bad && bad.focus && bad.focus(); }
+    if (!ok) { const bad = form.querySelector('.pane.active .err :is(input:not([type=hidden]), select, textarea, button), .pane.active .err'); bad && bad.focus && bad.focus(); }
     return !!ok;
   };
 
   const val = n => (form.elements[n] && form.elements[n].value || '').trim();
   const summaryLines = () => {
-    const items = PRODUCTS.filter(p => cart[p.id]).map(p => `${cart[p.id]} × ${p.name} — ${peso(cart[p.id] * p.price)}`);
     const total = cartTotal(), paid = +val('paid');
-    return [
-      `Name: ${val('first')} ${val('last')}`, `Email: ${val('email')}`, `Phone: ${val('phone')}`, '',
-      'Goodies:', ...items, `Requested delivery date: ${val('date')}`, '',
-      `Nut allergy: ${form.elements.nuts.value}`, `Milk allergy: ${form.elements.milk.value}`, `Allergy notes: ${val('notes') || '—'}`, '',
-      `Order total: ${peso(total)}`, `Downpayment paid: ${peso(paid)}`, `Payment reference: ${val('ref')}`, `Remaining balance: ${peso(Math.max(0, total - paid))}`,
-    ];
+    return orderSummaryLines({
+      first: val('first'), last: val('last'), email: val('email'), phone: val('phone'),
+      items: PRODUCTS.filter(p => cart[p.id]).map(p => `${cart[p.id]} × ${p.name} — ${peso(cart[p.id] * p.price)}`),
+      date: formatDate(val('date')), handover: form.elements.handover.value, notes: val('notes'),
+      total: peso(total), paid: peso(paid), payMethod: val('paymethod'), balance: peso(Math.max(0, total - paid)),
+      balanceMethod: balanceShown() ? BALANCE_LABELS[balanceChoice()] || '' : '',
+    });
   };
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // How the rest is paid. Cash is for pick-up only (the bakery doesn't deliver itself); hidden when paid in full.
+  const BALANCE_LABELS = { transfer: 'Bank transfer (InstaPay QR)', cash: 'Cash on pick-up' };
+  const balanceShown = () => !$('#balance-field').hidden;
+  const balanceChoice = () => form.elements.balance.value;
+  const syncBalance = () => {
+    const delivery = form.elements.handover.value === 'Delivery';
+    const cash = $('#bal-cash input');
+    $('#bal-cash').hidden = delivery;
+    $('#bal-note').hidden = delivery;
+    if (delivery && cash.checked) cash.checked = false;
+    $('#balance-field').hidden = +val('paid') >= cartTotal();
+  };
+  $('#f-paid').addEventListener('input', syncBalance);
+  form.addEventListener('change', e => { if (e.target.name === 'handover') syncBalance(); });
   const fillStep = s => {
     const total = cartTotal();
-    if (s === 4) {
+    if (s === 3) {
       $('#p-total').textContent = peso(total);
-      $('#p-min').textContent = peso(Math.ceil(total * .2));
-      $('#p-bal').textContent = peso(total - Math.ceil(total * .2));
-      $('#f-paid').min = Math.ceil(total * .2);
-      if (!$('#f-paid').value) $('#f-paid').value = Math.ceil(total * .2);
-    }
-    if (s === 5) {
-      const paid = +val('paid');
-      const rows = PRODUCTS.filter(p => cart[p.id]).map(p => `<div class="sum-row"><span>${cart[p.id]} × ${p.name}</span><b>${peso(cart[p.id] * p.price)}</b></div>`).join('');
-      $('#review').innerHTML = `
-        <div class="callout"><b>${esc(val('first'))} ${esc(val('last'))}</b> · ${esc(val('email'))} · ${esc(val('phone'))}<br>
-        Requested delivery: <b>${esc(val('date'))}</b> (to be confirmed)<br>
-        Nut allergy: <b>${form.elements.nuts.value}</b> · Milk allergy: <b>${form.elements.milk.value}</b></div>
-        ${rows}
-        <div class="sum-row"><span>Downpayment (ref. ${esc(val('ref'))})</span><b>− ${peso(paid)}</b></div>
-        <div class="sum-row big"><span>Balance due later</span><span>${peso(Math.max(0, total - paid))}</span></div>`;
+      $('#p-min').textContent = peso(minDownpayment(total));
+      $('#p-bal').textContent = peso(total - minDownpayment(total));
+      $('#f-paid').min = minDownpayment(total);
+      if (!$('#f-paid').value) $('#f-paid').value = minDownpayment(total);
+      syncBalance();
     }
   };
 
   const panes = $$('.pane', form);
   const go = (s, back = false) => {
     step = s;
+    calClose(false);
     panes.forEach(p => { p.classList.toggle('active', +p.dataset.step === s); p.classList.toggle('back', back); });
     $$('#progress span').forEach((sp, k) => sp.classList.toggle('on', k < s));
-    const pane = panes.find(p => +p.dataset.step === s);
-    $('#step-label').textContent = s <= 5 ? `Step ${s} of 5 · ${pane.dataset.title}` : 'All done — thank you!';
-    $('#prev').style.visibility = s > 1 && s < 6 ? 'visible' : 'hidden';
-    $('#sheet-foot').style.display = s === 6 ? 'none' : '';
-    $('#next').textContent = s === 5 ? 'Submit Order Request' : 'Next';
+    $('#step-label').textContent = s <= ORDER_STEPS.length ? `Step ${s} of ${ORDER_STEPS.length} · ${ORDER_STEPS[s - 1]}` : 'All done — thank you!';
+    $('#prev').style.visibility = s > 1 && s < 4 ? 'visible' : 'hidden';
+    $('#sheet-foot').style.display = s === 4 ? 'none' : '';
+    $('#next').textContent = s === 3 ? 'Submit Order Request' : 'Next';
     fillStep(s);
     $('.sheet').scrollTop = 0;
   };
   $('#next').addEventListener('click', () => {
     if (!validate(step)) return;
-    if (step < 5) { go(step + 1); return; }
+    if (step < 3) { go(step + 1); return; }
     submit();
   });
   $('#prev').addEventListener('click', () => step > 1 && go(step - 1, true));
   form.addEventListener('submit', e => e.preventDefault());
 
   const mailHref = () => {
-    const subject = `Order request — ${val('first')} ${val('last')} — ${val('date')}`;
-    return `mailto:thecraveandcrumblebakes@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryLines().join('\n'))}`;
+    const subject = `Order request — ${val('first')} ${val('last')} — ${formatDate(val('date'))}`;
+    return `mailto:thecraveandcrumble@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryLines().join('\n'))}`;
   };
-  const submit = () => {
-    const href = mailHref();
-    $('#mail-again').href = href;
-    go(6);
-    const r = $('.sheet').getBoundingClientRect();
-    for (let k = 0; k < 4; k++) setTimeout(() => burst(r.left + r.width * (.2 + Math.random() * .6), r.top + 120, ['#C96A73', '#F2B6BE', '#A64D61', '#5B5FA8', '#FFE59A'], 22), k * 180);
-    setTimeout(() => { location.href = href; }, 700);
+  // What the email function needs: goodie ids and quantities, never prices (the server prices the order).
+  const orderPayload = () => ({
+    first: val('first'), last: val('last'), email: val('email'), phone: val('phone'),
+    items: Object.fromEntries(PRODUCTS.filter(p => cart[p.id]).map(p => [p.id, cart[p.id]])),
+    handover: form.elements.handover.value, date: val('date'), notes: val('notes'),
+    paid: +val('paid'), payMethod: val('paymethod'),
+    balanceMethod: balanceShown() ? balanceChoice() : '', website: val('website'),
+  });
+  let sending = false;
+  const submit = async () => {
+    if (sending) return;
+    sending = true;
+    const btn = $('#next');
+    btn.disabled = true; btn.textContent = 'Sending your order…';
+    $('#send-error').hidden = true;
+    try {
+      const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderPayload()) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok) throw new Error('order not sent');
+      $('#order-no').hidden = !data.number;
+      $('#order-no').textContent = data.number ? `Order no. ${data.number}` : '';
+      const email = val('email');
+      $('#inbox-line').hidden = !email;
+      $('#inbox-line').textContent = !email ? '' : data.customerEmailed
+        ? `We've emailed your invoice to ${email}. Check your inbox (or spam folder).`
+        : "We couldn't email your invoice just now, but your order reached us safely.";
+      go(4);
+      const rect = $('.sheet').getBoundingClientRect();
+      for (let k = 0; k < 4; k++) setTimeout(() => burst(rect.left + rect.width * (.2 + Math.random() * .6), rect.top + 120, ['#C96A73', '#F2B6BE', '#A64D61', '#5B5FA8', '#FFE59A'], 22), k * 180);
+    } catch {
+      $('#mail-fallback').href = mailHref();
+      $('#send-error').hidden = false;
+    } finally {
+      sending = false;
+      btn.disabled = false;
+      if (step === 3) btn.textContent = 'Submit Order Request';
+    }
   };
   const resetOrder = () => {
-    form.reset(); PRODUCTS.forEach(p => cart[p.id] = 0); go(1);
+    form.reset(); $('#date-label').textContent = 'Requested date'; $('#send-error').hidden = true; $('#bal-cash').hidden = false; $('#bal-note').hidden = false;
+    $('#f-date').value = ''; $('#date-text').textContent = 'Choose a date'; $('#date-text').classList.add('placeholder'); PRODUCTS.forEach(p => cart[p.id] = 0); go(1);
   };
 
   $('#yr').textContent = new Date().getFullYear();
-  renderQty(); go(1); calc();
+  renderQty(); rollTotal(); go(1);
+
+  // ---------- Which goodies are on sale (set by the baker at /admin) ----------
+  // If Firebase can't be reached, every goodie shows: never an empty shop window.
+  fetchAvailability({ url: AVAILABILITY_URL }).then(avail => {
+    MENU = visibleGoodies(GOODIES, avail);
+    renderGrid(MENU);
+    renderMarquee(MENU);
+    // A goodie added in the first moments, before the switches loaded, comes out if it turned out to be off
+    hiddenIds(GOODIES, MENU).forEach(id => { cart[id] = 0; });
+    syncCart();
+  });
 })();
 </script>
 </body>
