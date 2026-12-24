@@ -124,3 +124,12 @@ test('the handler reads a JSON string body and answers 400 for junk', async () =
   assert.equal(res.code, 400);
   assert.equal(res.body.ok, false);
 });
+
+test('the handler answers 400 when Vercel cannot parse the JSON body', async () => {
+  const res = fakeRes();
+  const req = { method: 'POST' };
+  Object.defineProperty(req, 'body', { get() { throw new SyntaxError('Invalid JSON'); } });
+  await handler(req, res);
+  assert.equal(res.code, 400);
+  assert.equal(res.body.ok, false);
+});

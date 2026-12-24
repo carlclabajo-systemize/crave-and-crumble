@@ -59,7 +59,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'method' });
   }
-  let body = req.body;
+  let body = null;
+  try { body = req.body; } catch { body = null; } // Vercel throws here when the JSON is broken
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
   const out = await handleOrder(body, { apiKey: process.env.RESEND_API_KEY });
   return res.status(out.status).json(out.json);
